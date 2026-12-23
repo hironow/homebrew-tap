@@ -9,16 +9,24 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   audit:
+    name: audit
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Tap self
         run: |
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/homebrew-audit" >> "$GITHUB_ENV"
           mkdir -p "$(brew --repository)/Library/Taps/hironow"
           ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/hironow/homebrew-tap"
 
@@ -31,6 +39,7 @@ jobs:
             for f in Casks/*.rb; do
               name=$(basename "$f" .rb)
               echo "Auditing cask $name..."
+              brew trust --cask "hironow/tap/$name"
               brew audit --cask "hironow/tap/$name" || exit 1
             done
           fi
@@ -44,6 +53,7 @@ jobs:
             for f in Formula/*.rb; do
               name=$(basename "$f" .rb)
               echo "Auditing formula $name..."
+              brew trust --formula "hironow/tap/$name"
               brew audit --formula "hironow/tap/$name" || exit 1
             done
           fi
