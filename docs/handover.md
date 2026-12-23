@@ -1,28 +1,30 @@
 # Handover
 
-**Last updated:** 2026-06-10 (JST)
-**Updated by:** claude (AI draft from git history — review before trusting)
+**Last updated:** 2026-12-23 14:59 JST
+**Updated by:** Codex
 
 ## Current State
 
 The tap distributes four cask-installable tools: amadeus, paintress,
 phonewave, sightjack (`Casks/*.rb`), plus `tap_migrations.json` mapping the
-old formula names. The entire git history consists of automated
-"Brew cask update for <tool> version vX.Y.Z" commits pushed by GoReleaser
-from the tool repositories. Last commit: `8873839` "Brew cask update for
-paintress version v0.0.12" on 2026-04-04. `Formula/` is empty. CI is a
+old formula names. `Formula/` is empty. CI is a
 single `audit.yaml` workflow plus dependabot config under `.github/`.
 
 ## In Progress
 
-不明 (git 履歴からは判別できず) — all commits are automated cask bumps; no
-manual work appears to be in flight.
+On `ci/trust-audited-casks`, the workflow trusts each audited name in the
+runner's temporary directory. Homebrew 7 refused the first cask before
+the change. All four audits passed locally with isolated trust entries.
 
 ## Next Actions
 
-1. requester による docs/intent.md ドラフトのレビューと確定
+1. Verify the Audit run on macOS. The formula path has no input yet.
+2. requester による docs/intent.md ドラフトのレビューと確定
 
 ## Known Risks / Blockers
+
+- `brew style Casks/` reports 60 existing findings in the four generated
+  files. Keep the workflow's warning visible and fix the upstream templates.
 
 - Casks are overwritten by GoReleaser on each upstream release — manual cask edits will not survive; change the GoReleaser config in the tool repos instead
 
